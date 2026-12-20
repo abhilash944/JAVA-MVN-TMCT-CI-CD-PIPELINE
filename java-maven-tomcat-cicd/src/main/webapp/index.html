@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DevOps Java CI/CD Demo</title>
+  <style>
+    body{font:16px system-ui,sans-serif;margin:0;background:#eef5fa;color:#20344a;display:grid;place-items:center;min-height:100vh}
+    main{background:white;max-width:520px;width:calc(100% - 48px);padding:26px;border-radius:16px;box-shadow:0 14px 45px #17324d20}
+    h1{font-size:1.7rem}label{display:block;margin:18px 0 8px}input{padding:10px;font:inherit;max-width:90%}
+    button{padding:11px 15px;margin:10px 0;background:#087d82;border:0;color:white;border-radius:8px;cursor:pointer}
+    output{display:block;margin-top:15px;min-height:30px}small{color:#60758b}
+  </style>
+</head>
+<body><main>
+  <h1>Java + Maven + Tomcat</h1>
+  <p>Successfully deployed through a DevOps pipeline!</p>
+  <form id="hello-form"><label for="name">Your name</label><input id="name" maxlength="50" placeholder="Buddy">
+    <br><button type="submit">Call Java API</button></form>
+  <output id="result" aria-live="polite">Enter your name, then click the button.</output>
+  <small>Health endpoint: <a href="health">/health</a></small>
+</main>
+<script>
+  document.getElementById('hello-form').addEventListener('submit', async function(e){
+    e.preventDefault();
+    const result=document.getElementById('result');
+    result.textContent='Checking application...';
+    try {
+      const name=document.getElementById('name').value;
+      const response=await fetch('api/hello?name='+encodeURIComponent(name));
+      if(!response.ok) throw new Error('HTTP '+response.status);
+      result.textContent=await response.text();
+    } catch(error){result.textContent='Request failed: '+error.message;}
+  });
+</script></body></html>

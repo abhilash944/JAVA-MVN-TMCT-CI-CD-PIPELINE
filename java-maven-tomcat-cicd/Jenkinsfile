@@ -1,47 +1,40 @@
 pipeline {
+
     agent any
-    options { timestamps(); disableConcurrentBuilds() }
-    environment {
-        // Change to your Tomcat URL; use HTTPS if Jenkins connects over a network.
-        TOMCAT_URL = 'http://127.0.0.1:8080'
-        APP_PATH = '/devops-demo'
-    }
+
     stages {
-        stage('Checkout') { steps { checkout scm } }
-        stage('Build and Unit Test') { steps { sh 'mvn -B clean verify' } }
-        stage('Archive WAR') {
-            steps { archiveArtifacts artifacts: 'target/devops-demo.war', fingerprint: true }
-        }
-        stage('Deploy to Tomcat') {
+
+        stage('Checkout') {
             steps {
-                withCredentials([usernamePassword(credentialsId: 'tomcat-manager', usernameVariable: 'TOMCAT_USER', passwordVariable: 'TOMCAT_PASS')]) {
-                    sh '''#!/bin/sh
-set -eu
-# Do not use -v: avoid exposing HTTP sensitive headers.
-response=$(curl --silent --show-error --fail --user "$TOMCAT_USER:$TOMCAT_PASS" \
-  --upload-file target/devops-demo.war \
-  "$TOMCAT_URL/manager/text/deploy?path=$APP_PATH&update=true")
-case "$response" in
-  'OK - '*) echo 'Tomcat Manager reported successful deployment.' ;;
-  *) echo 'Tomcat Manager did not confirm deployment:'; echo "$response"; exit 1 ;;
-esac
-'''
-                }
+                git branch: 'main',
+                    url: 'git branch: 'main', url: 'https://github.com/abhilash944/JAVA-MVN-TMCT-CI-CD-PIPELINE.git''
             }
         }
-        stage('Smoke Test') {
+
+        stage('Build') {
             steps {
-                sh '''#!/bin/sh
-set -eu
-curl --silent --show-error --fail --retry 5 --retry-delay 2 \
-  "$TOMCAT_URL$APP_PATH/health" | grep -q '"status":"UP"'
-curl --silent --show-error --fail "$TOMCAT_URL$APP_PATH/api/hello?name=Jenkins" | grep -q 'Hello, Jenkins!'
-echo 'Deployment smoke tests passed.'
-'''
+                sh 'mvn clean package'
             }
         }
+
+        stage('Check Artifact') {
+            steps {
+                sh 'ls -lh target/'
+            }
+        }
+
+        stage('Deploy to tomcat'){
+            steps {
+               sh 'scp
     }
+
     post {
-        always { junit allowEmptyResults: false, testResults: 'target/surefire-reports/*.xml' }
+        success {
+            echo 'Pipeline  build successful!'
+        }
+
+        failure {
+            echo 'Build failed. Check Console Output.'
+        }
     }
 }

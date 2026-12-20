@@ -22,10 +22,7 @@ pipeline {
                 sh 'ls -lh target/'
             }
         }
-
-        stage('Deploy to tomcat'){
-            steps {
-               sh 'scp
+        
     }
 
     post {

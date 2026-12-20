@@ -7,7 +7,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 git branch: 'main',
-                    url: 'git branch: 'main', url: 'https://github.com/abhilash944/JAVA-MVN-TMCT-CI-CD-PIPELINE.git''
+                    url: 'https://github.com/abhilash944/JAVA-MVN-TMCT-CI-CD-PIPELINE.git'
             }
         }
 
@@ -22,12 +22,11 @@ pipeline {
                 sh 'ls -lh target/'
             }
         }
-        
     }
 
     post {
         success {
-            echo 'Pipeline  build successful!'
+            echo 'Java application build successful!'
         }
 
         failure {
@@ -35,3 +34,4 @@ pipeline {
         }
     }
 }
+   
